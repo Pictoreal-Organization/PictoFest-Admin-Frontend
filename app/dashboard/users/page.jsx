@@ -1,38 +1,13 @@
 "use client";
 
-import { toast } from "sonner";
-import { useEffect, useState } from "react";
-import api from "@/app/api.js";
+import { useState } from "react";
+import useListData from "@/app/hooks/useListData";
 import UserRow from "@/app/components/UserRow.jsx";
 
 const Users = () => {
-  const [users, setUsers] = useState([]);
   const [query, setQuery] = useState("");
   const [type, setType] = useState("");
-
-  const getUsers = async () => {
-    try {
-      let response;
-      if (type) {
-        response = await api.get(`/dashboard/users/${type}`);
-      } else {
-        response = await api.get(`/dashboard/users/`);
-      }
-      setUsers(response.data.data);
-    } catch (err) {
-      toast.error(err.response.data.message);
-      console.log(err);
-    }
-  };
-
-  useEffect(() => {
-    getUsers();
-  }, [type]);
-
-  const handleSearch = (query) => {
-    const trimmedQuery = query.trim().replace(/\s+/g, " "); // Trim and normalize spaces
-    setQuery(trimmedQuery);
-  };
+  const [users] = useListData(`/dashboard/users/${type}`);
 
   return (
     <div className="w-4/5 mx-5">
@@ -42,7 +17,7 @@ const Users = () => {
           placeholder="Search By Name, Email and Mobile Number"
           type="text"
           value={query}
-          onChange={(e) => handleSearch(e.target.value)}
+          onChange={(e) => setQuery(e.target.value)}
         />
         <select
           className="border border-1 border-black w-1/4 h-10 p-2 rounded-md"
@@ -70,10 +45,13 @@ const Users = () => {
           {users &&
             users
               .filter((user) => {
-                const normalizedQuery = query.toLowerCase().replace(/\s+/g, " ");
+                const normalizedQuery = query
+                  .trim()
+                  .replace(/\s+/g, " ")
+                  .toLowerCase();
                 const fullName = `${user.first_name.toLowerCase()} ${user.last_name.toLowerCase()}`;
                 
-                if (query === "") {
+                if (normalizedQuery === "") {
                   return user;
                 } else if (
                   fullName.includes(normalizedQuery) ||

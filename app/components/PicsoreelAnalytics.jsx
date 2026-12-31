@@ -34,10 +34,15 @@ const PicsoreelAnalytics = () => {
   const fetchAnalytics = async () => {
     try {
       const response = await api.get("/dashboard/statusAnalytics");
-      setAnalyticsData(response.data.data);
+      const data = response.data.data;
+      setAnalyticsData(data);
+      setSelectedEvent((current) =>
+        data.some((item) => item.event_code === current)
+          ? current
+          : data[0]?.event_code ?? current
+      );
     } catch (err) {
       toast.error("Failed to fetch analytics data.");
-      console.error(err);
     }
   };
 

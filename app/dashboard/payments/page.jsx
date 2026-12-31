@@ -1,33 +1,13 @@
 "use client";
 
-import { toast } from "sonner";
-import { useEffect, useState } from "react";
-import api from "@/app/api.js";
+import { useState } from "react";
+import useListData from "@/app/hooks/useListData";
 import PaymentRow from "@/app/components/PaymentRow.jsx";
 
 const Payments = () => {
-  const [payments, setPayments] = useState([]);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
-
-  const getPayments = async () => {
-    try {
-      let response;
-      if (status) {
-        response = await api.get(`/dashboard/payments/${status}`);
-      } else {
-        response = await api.get(`/dashboard/payments/`);
-      }
-      setPayments(response.data.data);
-    } catch (err) {
-      toast.error(err.response.data.message);
-      console.log(err);
-    }
-  };
-
-  useEffect(() => {
-    getPayments();
-  }, [status]);
+  const [payments, setPayments] = useListData(`/dashboard/payments/${status}`);
 
   return (
     <div className="w-4/5 mx-5">

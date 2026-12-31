@@ -3,6 +3,7 @@
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import api from "@/app/api.js";
+import { getErrorMessage } from "@/utils/getErrorMessage";
 import { Bar } from "react-chartjs-2";
 import { Pie } from "react-chartjs-2";
 import {
@@ -45,8 +46,7 @@ const LeaderboardAnalytics = () => {
       // Limiting the entries to the first 5 per category
       setEntries(response.data.data);
     } catch (err) {
-      toast.error(err.response.data.message);
-      console.log(err);
+      toast.error(getErrorMessage(err));
     }
   };
 
@@ -55,8 +55,7 @@ const LeaderboardAnalytics = () => {
       const response = await api.get("/dashboard/votesByCategory");
       setVotesByCategory(response.data.data);
     } catch (err) {
-      toast.error(err.response.data.message);
-      console.log(err);
+      toast.error(getErrorMessage(err));
     }
   };
 

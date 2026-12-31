@@ -1,40 +1,22 @@
 "use client";
 
-import { toast } from "sonner";
-import { useEffect, useState } from "react";
-import api from "@/app/api.js";
+import { useState } from "react";
+import useListData from "@/app/hooks/useListData";
 import ImageRow from "@/app/components/ImageRow.jsx";
 
+const IMAGE_PATHS = {
+  "IMAGE UPLOADED": "uploaded",
+  "IMAGE NOT UPLOADED": "notuploaded",
+  "IMAGE APPROVAL PENDING": "unapproved",
+  "IMAGE APPROVED": "approved",
+};
+
 const Users = () => {
-  const [userEvents, setUserEvents] = useState([]);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
-
-  const getUserEvents = async () => {
-    try {
-      let response;
-      if (status === "IMAGE UPLOADED") {
-        response = await api.get(`/dashboard/images/uploaded`);
-      } else if (status === "IMAGE NOT UPLOADED") {
-        response = await api.get(`/dashboard/images/notuploaded`);
-      } else if (status === "IMAGE APPROVAL PENDING") {
-        response = await api.get(`/dashboard/images/unapproved`);
-      } else if (status === "IMAGE APPROVED") {
-        response = await api.get(`/dashboard/images/approved`);
-      } else {
-        response = await api.get(`/dashboard/images/`);
-      }
-
-      setUserEvents(response.data.data);
-    } catch (err) {
-      toast.error(err.response.data.message);
-      console.log(err);
-    }
-  };
-
-  useEffect(() => {
-    getUserEvents();
-  }, [status]);
+  const [userEvents, setUserEvents] = useListData(
+    `/dashboard/images/${IMAGE_PATHS[status] || ""}`
+  );
 
   return (
     <div className="w-4/5 mx-5">

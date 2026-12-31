@@ -1,41 +1,9 @@
 import { FaImage, FaDownload } from "react-icons/fa";
-import api from "@/app/api";
+import { downloadImage } from "@/utils/downloadImage";
 import Link from "next/link";
 
 const EntryRow = (props) => {
   const { entry, index } = props;
-
-  const trimString = (str, length) => {
-    if (str.length <= length * 2) {
-      return str;
-    }
-
-    const trimmedLength = str.length - length * 2;
-    return str.substring(length, trimmedLength);
-  };
-
-  const handleDownload = async (e) => {
-    e.preventDefault();
-    try {
-      const response = await api.get(
-        `/dashboard/download?imageUrl=${entry.image_link}`,
-        {
-          responseType: "blob",
-        }
-      );
-
-      const url = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement("a");
-      link.href = url;
-      const fileName = entry.image_link.split("/").pop() || "download.jpg";
-      link.setAttribute("download", fileName);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-    } catch (err) {
-      console.error("Download failed", err);
-    }
-  };
 
   return (
     <tr>
@@ -54,7 +22,7 @@ const EntryRow = (props) => {
           <Link target="_blank" href={entry.image_link}>
             <FaImage />
           </Link>
-          <button onClick={handleDownload} title="Download Image">
+          <button onClick={() => downloadImage(entry.image_link)} title="Download Image">
             <FaDownload />
           </button>
         </div>

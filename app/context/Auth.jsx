@@ -1,9 +1,16 @@
 "use client";
 
 import { createContext, useState, useEffect, useContext } from "react";
+import {
+  readStoredAuth,
+  writeStoredAuth,
+  clearStoredAuth,
+} from "@/app/authStorage";
 
 const AuthContext = createContext(null);
 const { Provider } = AuthContext;
+
+const emptyAuth = { token: "", admin: {} };
 
 const useAuth = () => {
   const auth = useContext(AuthContext);
@@ -11,21 +18,23 @@ const useAuth = () => {
 };
 
 const AuthProvider = ({ children }) => {
-  const [adminAuthState, setAdminAuthState] = useState({
-    token: "",
-    admin: {},
-  });
+  const [adminAuthState, setAdminAuthState] = useState(emptyAuth);
+  // False until the stored session has been read.
+  const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
-    const token = localStorage.getItem("admin_token");
-    const admin = JSON.parse(localStorage.getItem("admin"));
-    setAdminAuthState({ token, admin });
+    setAdminAuthState(readStoredAuth());
+    setIsReady(true);
   }, []);
 
-  const setAdminAuthInfo = (data) => {
-    const token = localStorage.setItem("admin_token", data.token);
-    const admin = localStorage.setItem("admin", JSON.stringify(data.admin));
+  const setAdminAuthInfo = ({ token, admin }) => {
+    writeStoredAuth({ token, admin });
     setAdminAuthState({ token, admin });
+  };
+
+  const clearAdminAuth = () => {
+    clearStoredAuth();
+    setAdminAuthState(emptyAuth);
   };
 
   const isAdminAuthenticated = () => {
@@ -36,7 +45,9 @@ const AuthProvider = ({ children }) => {
     <Provider
       value={{
         adminAuthState,
+        isReady,
         setAdminAuthInfo,
+        clearAdminAuth,
         isAdminAuthenticated,
       }}
     >

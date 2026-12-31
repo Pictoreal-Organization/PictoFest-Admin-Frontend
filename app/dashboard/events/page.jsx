@@ -1,34 +1,13 @@
 "use client";
 
-import { toast } from "sonner";
-import { useEffect, useState } from "react";
-import api from "@/app/api.js";
+import { useState } from "react";
+import useListData from "@/app/hooks/useListData";
 import EventRow from "@/app/components/EventRow.jsx";
 
 const Events = () => {
-  const [events, setEvents] = useState([]);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
-
-  const getEvents = async () => {
-    try {
-      let response;
-      if (category) {
-        response = await api.get(`/dashboard/events/${category}`);
-      } else {
-        response = await api.get(`/dashboard/events/`);
-      }
-      
-      setEvents(response.data.data);
-    } catch (err) {
-      toast.error(err.response.data.message);
-      console.log(err);
-    }
-  };
-
-  useEffect(() => {
-    getEvents();
-  }, [category]);
+  const [events] = useListData(`/dashboard/events/${category}`);
 
   return (
     <div className="w-4/5 mx-5">

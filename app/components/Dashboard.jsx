@@ -47,18 +47,7 @@ const Dashboard = () => {
   const fetchAnalytics = async () => {
     setLoading(true);
     try {
-      const [
-        totalUsers,
-        totalEvents,
-        totalRegistrations,
-        totalPicsoreels,
-        totalGallery,
-        totalVotes,
-        transactionAmount,
-        collegeTypeChart,
-        paymentStatus,
-        dailyTransactions,
-      ] = await Promise.all([
+      const results = await Promise.allSettled([
         api.get("/dashboard/totalUserCount"),
         api.get("/dashboard/totalEventCount"),
         api.get("/dashboard/totalRegistrationCount"),
@@ -70,25 +59,40 @@ const Dashboard = () => {
         api.get("/dashboard/paymentApprovalStatus"),
         api.get("/dashboard/dailyTransactionAmount"),
       ]);
+      const [
+        totalUsers,
+        totalEvents,
+        totalRegistrations,
+        totalPicsoreels,
+        totalGallery,
+        totalVotes,
+        transactionAmount,
+        collegeTypeChart,
+        paymentStatus,
+        dailyTransactions,
+      ] = results.map((result) => result.value?.data);
 
       setAnalytics({
-        totalUsers: totalUsers.data.data,
-        totalEvents: totalEvents.data.data,
-        totalRegistrations: totalRegistrations.data.data,
-        totalPicsoreels: totalPicsoreels.data.data,
-        totalGallery: totalGallery.data.data,
-        totalVotes: totalVotes.data.data,
-        transactionAmount: transactionAmount.data.data,
+        totalUsers: totalUsers?.data ?? "N/A",
+        totalEvents: totalEvents?.data ?? "N/A",
+        totalRegistrations: totalRegistrations?.data ?? "N/A",
+        totalPicsoreels: totalPicsoreels?.data ?? "N/A",
+        totalGallery: totalGallery?.data ?? "N/A",
+        totalVotes: totalVotes?.data ?? "N/A",
+        transactionAmount: transactionAmount?.data ?? "N/A",
         collegeTypeChart: {
-          PICT: collegeTypeChart.data.PICT,
-          NON_PICT: collegeTypeChart.data["NON-PICT"],
+          PICT: collegeTypeChart?.PICT ?? 0,
+          NON_PICT: collegeTypeChart?.["NON-PICT"] ?? 0,
         },
-        paymentStatus: paymentStatus.data,
-        dailyTransactions: dailyTransactions.data.data,
+        paymentStatus: paymentStatus ?? { approved: {}, rejected: {}, pending: {} },
+        dailyTransactions: dailyTransactions?.data ?? [],
       });
+
+      if (results.some((result) => result.status === "rejected")) {
+        toast.error("Failed to fetch some analytics data.");
+      }
     } catch (err) {
       toast.error("Failed to fetch analytics data.");
-      console.error(err);
     } finally {
       setLoading(false);
     }

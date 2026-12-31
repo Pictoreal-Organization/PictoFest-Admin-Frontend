@@ -2,19 +2,22 @@
 
 import { useAuth } from "@/app/context/Auth";
 import { useEffect } from "react";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 
+// For the login page: send logged-in users to the dashboard.
 export default function isAuth(Component) {
   return function IsAuth(props) {
-    // const { isUserAuthenticated } = useAuth();
-    // const auth = isUserAuthenticated();
-    const auth = typeof window !== "undefined" ? !!localStorage.getItem("admin_token") : "";
+    const { adminAuthState, isReady } = useAuth();
+    const router = useRouter();
+    const loggedIn = !!adminAuthState.token;
 
     useEffect(() => {
-      if (auth) {
-        return redirect("/dashboard");
+      if (isReady && loggedIn) {
+        router.replace("/dashboard");
       }
-    }, [auth]);
+    }, [isReady, loggedIn, router]);
+
+    if (!isReady || loggedIn) return null;
 
     return <Component {...props} />;
   };

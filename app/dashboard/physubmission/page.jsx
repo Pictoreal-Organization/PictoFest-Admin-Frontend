@@ -1,35 +1,17 @@
 "use client";
 
-import { toast } from "sonner";
-import { useEffect, useState } from "react";
-import api from "@/app/api.js";
+import { useState } from "react";
+import useListData from "@/app/hooks/useListData";
 import PhysubmissionRow from "@/app/components/PhysubmissionRow";
 
+const SUBMISSION_PATHS = { PENDING: "notdone", RECEIVED: "done" };
+
 const Physubmission = () => {
-  const [userEvents, setUserEvents] = useState([]);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
-
-  const getPayments = async () => {
-    try {
-      let response;
-      if (status === "PENDING") {
-        response = await api.get(`/dashboard/physubmission/notdone`);
-      } else if (status === "RECEIVED") {
-        response = await api.get(`/dashboard/physubmission/done`);
-      } else {
-        response = await api.get(`/dashboard/physubmission/`);
-      }
-      setUserEvents(response.data.data);
-    } catch (err) {
-      toast.error(err.response.data.message);
-      console.log(err);
-    }
-  };
-
-  useEffect(() => {
-    getPayments();
-  }, [status]);
+  const [userEvents, setUserEvents] = useListData(
+    `/dashboard/physubmission/${SUBMISSION_PATHS[status] || ""}`
+  );
 
   return (
     <div className="w-4/5 mx-5">

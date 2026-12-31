@@ -2,20 +2,22 @@
 
 import { useAuth } from "@/app/context/Auth";
 import { useEffect } from "react";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 
+// For protected pages: send users without a token to the login page.
 export default function isNotAuth(Component) {
   return function IsNotAuth(props) {
-    // const { isUserAuthenticated } = useAuth();
-    // const auth = isUserAuthenticated();
-    const auth =
-      typeof window !== "undefined" ? !!localStorage.getItem("admin_token") : "";
+    const { adminAuthState, isReady } = useAuth();
+    const router = useRouter();
+    const loggedIn = !!adminAuthState.token;
 
     useEffect(() => {
-      if (!auth) {
-        return redirect("/");
+      if (isReady && !loggedIn) {
+        router.replace("/");
       }
-    }, [auth]);
+    }, [isReady, loggedIn, router]);
+
+    if (!isReady || !loggedIn) return null;
 
     return <Component {...props} />;
   };

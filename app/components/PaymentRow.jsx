@@ -1,11 +1,15 @@
+import { useState } from "react";
 import api from "@/app/api";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/utils/getErrorMessage";
 
 const PaymentRow = (props) => {
   const { payment, setPayments, index } = props;
+  const [busy, setBusy] = useState(false);
 
   const handleAccept = async (e) => {
     e.preventDefault();
+    setBusy(true);
 
     try {
       const response = await api.post(`/approval/approvepayment`, {
@@ -23,13 +27,16 @@ const PaymentRow = (props) => {
 
       toast.success(response.data.message);
     } catch (err) {
-      console.log(err);
-      toast.error(err.response.data.message);
+      toast.error(getErrorMessage(err));
+    } finally {
+      setBusy(false);
     }
   };
 
   const handleReject = async (e) => {
     e.preventDefault();
+    if (!window.confirm("Reject this payment?")) return;
+    setBusy(true);
 
     try {
       const response = await api.post(`/approval/rejectpayment`, {
@@ -47,8 +54,9 @@ const PaymentRow = (props) => {
 
       toast.success(response.data.message);
     } catch (err) {
-      console.log(err);
-      toast.error(err.response.data.message);
+      toast.error(getErrorMessage(err));
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -72,13 +80,15 @@ const PaymentRow = (props) => {
         ) : (
           <div className="flex justify-center items-center gap-5">
             <button
-              className="bg-green-500 px-2 py-1 rounded-md text-white"
+              className="bg-green-500 px-2 py-1 rounded-md text-white disabled:opacity-60"
+              disabled={busy}
               onClick={handleAccept}
             >
               Accept
             </button>
             <button
-              className="bg-red-500 px-2 py-1 rounded-md text-white"
+              className="bg-red-500 px-2 py-1 rounded-md text-white disabled:opacity-60"
+              disabled={busy}
               onClick={handleReject}
             >
               Reject

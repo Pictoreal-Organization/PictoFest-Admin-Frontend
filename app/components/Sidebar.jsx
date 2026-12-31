@@ -4,34 +4,29 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useAuth } from "@/app/context/Auth";
 import api from "@/app/api";
+import { canAccess } from "@/app/permissions";
+import { getErrorMessage } from "@/utils/getErrorMessage";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const SideBar = () => {
   const router = useRouter();
-  const { adminAuthState, setAdminAuthInfo } = useAuth();
+  const { adminAuthState, clearAdminAuth } = useAuth();
   const pathname = usePathname();
 
-  const FULL_ACCESS_USERNAMES = ["techheadsv28", "ocsv28", "pictofest", "besv28"];
-  const RESTRICTED_ACCESS_USERNAMES = ["after_event_coords"];
-
-  const hasFullAccess = FULL_ACCESS_USERNAMES.includes(adminAuthState.admin?.username);
-  const hasRestrictedAccess = RESTRICTED_ACCESS_USERNAMES.includes(adminAuthState.admin?.username);
-  const hasDashboardAccess = hasFullAccess || hasRestrictedAccess;
+  const username = adminAuthState.admin?.username;
+  const hasDashboardAccess = canAccess(username, "/dashboard/users");
+  const hasFullAccess = canAccess(username, "/dashboard/votes");
 
   const handleLogout = async () => {
     try {
       const response = await api.post("/admin/logout");
       toast.success(response.data.message);
     } catch (err) {
-      console.log(err);
-      toast.error(err.response?.data?.message || "Logout failed");
+      toast.error(getErrorMessage(err, "Logout failed"));
     } finally {
-      localStorage.removeItem("admin_token");
-      localStorage.removeItem("admin");
-
-      setAdminAuthInfo({ token: "", admin: {} });
-      router.push("/");
+      clearAdminAuth();
+      router.replace("/");
     }
   };
 

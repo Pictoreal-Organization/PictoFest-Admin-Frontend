@@ -1,34 +1,14 @@
 "use client";
 
-import { toast } from "sonner";
-import { useEffect, useState } from "react";
-import api from "@/app/api.js";
+import { useState } from "react";
+import useListData from "@/app/hooks/useListData";
 import EntryRow from "@/app/components/EntryRow.jsx";
+import { downloadCsv } from "@/utils/csv";
 
 const Entries = () => {
-  const [entries, setEntries] = useState([]);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
-
-  const getEntries = async () => {
-    try {
-      let response;
-      if (category) {
-        response = await api.get(`/dashboard/finalentries/${category}`);
-      } else {
-        response = await api.get(`/dashboard/finalentries/`);
-      }
-
-      setEntries(response.data.data);
-    } catch (err) {
-      toast.error(err.response.data.message);
-      console.log(err);
-    }
-  };
-
-  useEffect(() => {
-    getEntries();
-  }, [category]);
+  const [entries] = useListData(`/dashboard/finalentries/${category}`);
 
   const downloadCSV = () => {
     const filtered = entries.filter((entry) => {
@@ -69,19 +49,7 @@ const Entries = () => {
       entry.image_link
     ]);
 
-    const csvContent =
-      "data:text/csv;charset=utf-8," +
-      [headers, ...rows]
-        .map(row => row.map(item => `"${item}"`).join(","))
-        .join("\n");
-
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.href = encodedUri;
-    link.download = "Entries_Data.csv";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    downloadCsv("Entries_Data.csv", headers, rows);
   };
 
   return (

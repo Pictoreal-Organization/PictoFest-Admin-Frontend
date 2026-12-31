@@ -1,25 +1,34 @@
-"use state";
-
-import CsvDownloadButton from "react-json-to-csv";
+import { useState } from "react";
+import { toast } from "sonner";
 import api from "@/app/api";
-import { useEffect, useState } from "react";
+import { downloadCsv } from "@/utils/csv";
+import { getErrorMessage } from "@/utils/getErrorMessage";
 
 const EventRow = (props) => {
   const { event, index } = props;
-  const [data, setData] = useState([]);
+  const [busy, setBusy] = useState(false);
 
-  const getEventData = async (e) => {
+  const handleExport = async () => {
+    setBusy(true);
     try {
       const response = await api.get(`/dashboard/events/dataCSV/${event.id}`);
-      setData(response.data?.data);
+      const data = response.data?.data || [];
+      if (data.length === 0) {
+        toast.error("No data available to download");
+        return;
+      }
+      const headers = Object.keys(data[0]);
+      downloadCsv(
+        event.name.split(" ").join("_") + "_Data.csv",
+        headers,
+        data.map((row) => headers.map((key) => row[key]))
+      );
     } catch (err) {
-      console.log(err);
+      toast.error(getErrorMessage(err, "Export failed"));
+    } finally {
+      setBusy(false);
     }
   };
-
-  useEffect(() => {
-    getEventData();
-  }, []);
 
   return (
     <tr>
@@ -35,12 +44,13 @@ const EventRow = (props) => {
         {event.registrations}
       </td>
       <td className="border border-1 border-black p-2">
-        <CsvDownloadButton
-          delimiter=","
-          filename={event.name.split(" ").join("_") + "_Data.csv"}
-          className="bg-gray-500 text-xs text-white rounded-lg p-2"
-          data={data}
-        />
+        <button
+          onClick={handleExport}
+          disabled={busy}
+          className="bg-gray-500 text-xs text-white rounded-lg p-2 disabled:opacity-60"
+        >
+          {busy ? "Preparing..." : "Download Data"}
+        </button>
       </td>
     </tr>
   );

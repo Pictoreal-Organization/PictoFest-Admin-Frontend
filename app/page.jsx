@@ -3,17 +3,16 @@
 import axios from "axios";
 import { toast } from "sonner";
 import { Lobster } from "next/font/google";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import { useAuth } from "@/app/context/Auth";
 import { baseURL } from "@/app/api";
 import isAuth from "@/app/components/isAuth";
+import { getErrorMessage } from "@/utils/getErrorMessage";
 
 const inter = Lobster({ subsets: ["latin"], weight: "400" });
 
 const Login = () => {
-  const router = useRouter();
   const { setAdminAuthInfo } = useAuth();
 
   const [username, setUsername] = useState("");
@@ -36,12 +35,8 @@ const Login = () => {
       setAdminAuthInfo(response.data.data);
 
       toast.success(response.data.message);
-
-      router.push("/");
-      window.location.reload();
     } catch (err) {
-      console.log(err);
-      toast.error(err.response.data.message);
+      toast.error(getErrorMessage(err, "Login failed"));
     }
   };
 
